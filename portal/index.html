@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zvezda Verkhoyansk | Mental Hospital</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Pridi:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --zv-white: #FFFFFF;
+      --zv-sage: #9BBAA8;
+      --zv-sage-dark: #789A87;
+      --zv-sage-light: #F3F7F5;
+      --zv-lavender: #AF95BA;
+      --zv-lavender-dark: #8E719A;
+      --zv-lavender-light: #F7F4F9;
+      --zv-ink: #1E2422;
+      --zv-muted: #5A6360;
+      --zv-border: #DCE5E0;
+      --sidebar-width: 276px;
+    }
+
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: 'IBM Plex Sans Thai', 'Pridi', sans-serif; background-color: var(--zv-white); color: var(--zv-ink); margin: 0; }
+    h1, h2, h3, h4, h5, h6, .font-th { font-family: 'Pridi', 'IBM Plex Sans Thai', serif; }
+    .font-en { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    .classic-double-border { border: 1px solid var(--zv-sage); box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 5px rgba(175, 149, 186, 0.45); }
+    #globalLoader { position: fixed; inset: 0; background: rgba(255,255,255,0.88); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; }
+    #loginScreen { min-height: 100vh; background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, var(--zv-sage-light) 55%, var(--zv-lavender-light) 100%); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card { background: var(--zv-white); border-radius: 20px; max-width: 440px; width: 100%; padding: 2.4rem; border: 1px solid var(--zv-sage); box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 5px rgba(175, 149, 186, 0.45), 0 20px 45px rgba(30,36,34,0.08); }
+    .logo-ring { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 1rem; border: 1.5px solid var(--zv-sage); background: #FFFFFF; padding: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .logo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+    .btn-zv-sage { background: var(--zv-sage-dark); border-color: var(--zv-sage-dark); color: #fff; }
+    .btn-zv-sage:hover { background: var(--zv-lavender-dark); border-color: var(--zv-lavender-dark); color: #fff; }
+    .btn-zv-lav { background: var(--zv-lavender); border-color: var(--zv-lavender); color: #fff; }
+    .btn-zv-lav:hover { background: var(--zv-lavender-dark); border-color: var(--zv-lavender-dark); color: #fff; }
+    .btn-zv-outline { background: #fff; border-color: var(--zv-sage); color: var(--zv-ink); }
+    .btn-zv-outline:hover { background: var(--zv-sage-light); border-color: var(--zv-lavender); color: var(--zv-ink); }
+
+    .status-badge { font-weight: 500; padding: 0.35rem 0.65rem; border-radius: 999px; border: 1px solid transparent; display: inline-block; }
+    .status-pending { background: #FFF6E0; color: #9A6700; border-color: #E7C675; }
+    .status-approved { background: #E9F5EE; color: #2F6F4E; border-color: #9BBAA8; }
+    .status-rejected { background: #FDECEC; color: #A62626; border-color: #E8A6A6; }
+    .status-other { background: var(--zv-lavender-light); color: var(--zv-lavender-dark); border-color: var(--zv-lavender); }
+
+    #appWrapper { display: none; min-height: 100vh; background: linear-gradient(180deg, #FFFFFF 0%, var(--zv-sage-light) 100%); }
+    .sidebar { width: var(--sidebar-width); background: #FFFFFF; border-right: 1px solid var(--zv-border); position: fixed; top: 0; bottom: 0; left: 0; z-index: 1040; display: flex; flex-direction: column; transition: transform 0.3s ease; }
+    .sidebar-head { padding: 1.2rem; border-bottom: 1px solid var(--zv-border); background: linear-gradient(135deg, var(--zv-sage-light), #FFFFFF 65%, var(--zv-lavender-light)); display: flex; align-items: center; gap: 12px; }
+    .sidebar-menu { padding: 0.9rem 0.75rem; flex: 1; overflow-y: auto; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--zv-muted); padding: 0.72rem 1rem; border-radius: 12px; margin-bottom: 6px; font-family: 'Pridi', 'IBM Plex Sans Thai', serif; font-weight: 500; display: flex; align-items: center; gap: 10px; transition: all 0.2s ease; }
+    .nav-btn:hover { background: var(--zv-sage-light); color: var(--zv-ink); }
+    .nav-btn.active { background: linear-gradient(90deg, var(--zv-sage-light), var(--zv-lavender-light)); color: var(--zv-ink); border-color: var(--zv-sage); border-left: 4px solid var(--zv-lavender-dark); font-weight: 600; }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(30, 36, 34, 0.35); z-index: 1035; }
+    .sidebar-backdrop.show { display: block; }
+
+    .main-area { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--zv-border); padding: 0.85rem 1.5rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1020; }
+    .panel { background: #FFFFFF; border: 1px solid var(--zv-border); border-radius: 16px; padding: 1.35rem; margin-bottom: 1.4rem; box-shadow: 0 6px 24px -10px rgba(30,36,34,0.06); }
+    .floorplan-frame-box { height: 74vh; min-height: 500px; border-radius: 14px; overflow: hidden; border: 1px solid var(--zv-sage); background: #eef2ef; }
+    .floorplan-frame-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    .collapse-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; background: transparent; border: 0; padding: 0; text-align: left; }
+    .collapse-toggle .bi-chevron-down { transition: transform 0.2s ease; }
+    .collapse-toggle[aria-expanded="false"] .bi-chevron-down { transform: rotate(-90deg); }
+
+    .staff-section-title { font-family: 'Pridi', 'IBM Plex Sans Thai', serif; font-size: 1rem; font-weight: 600; padding: 0.35rem 0.85rem; border-radius: 10px; display: inline-block; letter-spacing: 0.06em; }
+    .staff-section-npc { background: var(--zv-lavender-light); color: var(--zv-lavender-dark); border: 1px solid var(--zv-lavender); }
+    .staff-section-patient { background: #F5F6F8; color: var(--zv-ink); border: 1px solid var(--zv-border); }
+    .staff-section-player { background: var(--zv-sage-light); color: var(--zv-sage-dark); border: 1px solid var(--zv-sage); }
+
+    .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .staff-card { background: #FFFFFF; border: 1px solid var(--zv-border); border-radius: 16px; padding: 14px; display: flex; gap: 14px; align-items: stretch; box-shadow: 0 8px 24px -14px rgba(30,36,34,0.12); }
+    .staff-portrait-34 { width: 96px; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--zv-sage); background: var(--zv-sage-light); }
+    .staff-portrait-34 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .staff-modal-34 { width: 114px; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 1.5px solid var(--zv-lavender); background: var(--zv-lavender-light); }
+    .staff-modal-34 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .staff-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+
+    @media (max-width: 991.98px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .topbar { padding: 0.7rem 0.95rem; }
+      .staff-grid { grid-template-columns: 1fr; }
+      .staff-portrait-34 { width: 78px; }
+      .panel { padding: 1rem; border-radius: 14px; }
+      .table { font-size: 0.78rem; }
+      .floorplan-frame-box { height: 68vh; min-height: 420px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="globalLoader">
+    <div class="spinner-border" style="color:var(--zv-sage-dark);" role="status"></div>
+    <div class="mt-2 small fw-semibold" id="loaderText">กำลังประมวลผลเวชระเบียน...</div>
+  </div>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="logo-ring">
+        <img src="https://lh3.googleusercontent.com/d/1eVRB81EwZ1Qbca5-QC6Ax8T_NLs4bjfx" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1eVRB81EwZ1Qbca5-QC6Ax8T_NLs4bjfx&sz=w1000';" referrerpolicy="no-referrer" alt="Logo">
+      </div>
+      <h3 class="text-center fw-bold font-en mb-0">Zvezda Verkhoyansk</h3>
+      <p class="text-center font-en small text-uppercase mb-3" style="letter-spacing:0.22em;color:var(--zv-sage-dark);">Mental Hospital · Medical Records</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="mb-3"><label class="form-label small fw-medium">ชื่อผู้ใช้งาน (User ID)</label><input type="text" id="loginUser" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label small fw-medium">รหัสผ่าน</label><input type="password" id="loginPass" class="form-control" required></div>
+        <button type="submit" class="btn btn-zv-sage w-100 py-2 fw-medium">เข้าสู่ระบบเวชระเบียน</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appWrapper">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="logo-ring" style="width:46px;height:46px;margin:0;flex-shrink:0;">
+          <img src="https://lh3.googleusercontent.com/d/1eVRB81EwZ1Qbca5-QC6Ax8T_NLs4bjfx" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1eVRB81EwZ1Qbca5-QC6Ax8T_NLs4bjfx&sz=w1000';" referrerpolicy="no-referrer" alt="Logo">
+        </div>
+        <div>
+          <div class="fw-bold font-en lh-1" style="font-size:1.2rem;">Zvezda Verkhoyansk</div>
+          <small class="font-en text-uppercase" style="font-size:0.68rem;letter-spacing:0.18em;color:var(--zv-sage-dark);">Medical Records</small>
+        </div>
+      </div>
+
+      <div class="sidebar-menu">
+        <button class="nav-btn nav-full" data-page="stats" onclick="navigateTo('stats')"><i class="bi bi-graph-up-arrow" style="color:var(--zv-sage-dark);"></i> สถิติรายวัน</button>
+        <button class="nav-btn" data-page="records" onclick="navigateTo('records')"><i class="bi bi-journal-medical" style="color:var(--zv-lavender-dark);"></i> รายงานผลผู้ป่วย</button>
+        <button class="nav-btn" data-page="floorplan" onclick="navigateTo('floorplan')"><i class="bi bi-building" style="color:var(--zv-sage-dark);"></i> แผนผังโรงพยาบาล</button>
+        <button class="nav-btn nav-full" data-page="staff" onclick="navigateTo('staff')"><i class="bi bi-people-fill" style="color:var(--zv-lavender-dark);"></i> ทะเบียนบุคลากร</button>
+        <button class="nav-btn" data-page="rooms" onclick="navigateTo('rooms')"><i class="bi bi-door-closed" style="color:var(--zv-lavender-dark);"></i> ห้องพักบุคลากร</button>
+        <button class="nav-btn" data-page="requisitions" onclick="navigateTo('requisitions')"><i class="bi bi-box-arrow-up-right" style="color:var(--zv-sage-dark);"></i> ยื่นคำร้องขอเบิกใช้</button>
+        <button class="nav-btn nav-full" data-page="inventory" onclick="navigateTo('inventory')"><i class="bi bi-capsule-pill" style="color:var(--zv-lavender-dark);"></i> คลังยาและเวชภัณฑ์</button>
+      </div>
+
+      <div class="p-3" style="border-top:1px solid var(--zv-border);">
+        <button class="btn btn-zv-outline btn-sm w-100" onclick="handleLogout()"><i class="bi bi-box-arrow-left me-1"></i> ออกจากระบบ</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <button class="btn btn-zv-outline btn-sm d-lg-none flex-shrink-0" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+          <h5 class="mb-0 font-th fw-semibold text-truncate" id="pageTitle">สถิติรายวัน</h5>
+        </div>
+        <div class="text-end small flex-shrink-0 ms-2">
+          <div class="fw-semibold text-truncate" style="max-width:200px;" id="userNameLabel">-</div>
+          <span class="badge" style="background:var(--zv-lavender-light);color:var(--zv-lavender-dark);border:1px solid var(--zv-lavender);" id="userRoleLabel">-</span>
+        </div>
+      </header>
+
+      <main class="p-3 p-md-4 flex-1">
+        <!-- 1. สถิติรายวัน -->
+        <section id="page-stats" class="page-sec">
+          <div class="panel">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-3"><label class="form-label small mb-1">วันที่สถิติ</label><input type="date" id="statsDate" class="form-control form-control-sm"></div>
+              <div class="col-md-3">
+                <label class="form-label small mb-1">วอร์ด / แผนก</label>
+                <select id="statsWard" class="form-select form-select-sm">
+                  <option value="">ทุกวอร์ด</option>
+                  <option value="จิตเวชผู้ใหญ่">จิตเวชผู้ใหญ่</option>
+                  <option value="จิตเวชเด็ก">จิตเวชเด็ก</option>
+                  <option value="จิตเวชพิเศษ">จิตเวชพิเศษ</option>
+                </select>
+              </div>
+              <div class="col-md-3"><button class="btn btn-zv-sage btn-sm w-100" onclick="loadStats()">รีเฟรชสถิติ</button></div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="panel mb-0"><div class="small text-muted">ผู้รับบริการวันนี้</div><h3 class="fw-bold font-en mb-0" id="kToday">0</h3></div></div>
+            <div class="col-6 col-md-3"><div class="panel mb-0"><div class="small text-muted">พักสังเกตในวอร์ด</div><h3 class="fw-bold font-en mb-0" style="color:var(--zv-lavender-dark);" id="kWard">3</h3></div></div>
+            <div class="col-6 col-md-3"><div class="panel mb-0"><div class="small text-muted">คำร้องรออนุมัติ</div><h3 class="fw-bold font-en mb-0" style="color:var(--zv-sage-dark);" id="kReq">0</h3></div></div>
+            <div class="col-6 col-md-3"><div class="panel mb-0"><div class="small text-muted">เวชภัณฑ์ที่หมด</div><h3 class="fw-bold font-en mb-0 text-danger" id="kOut">0</h3></div></div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-7"><div class="panel"><h6 class="font-th mb-3">สัดส่วนผู้รับบริการแยกตามวอร์ด</h6><div style="height:260px;"><canvas id="wardChart"></canvas></div></div></div>
+            <div class="col-lg-5"><div class="panel"><h6 class="font-th mb-3">รายการเวชภัณฑ์ที่หมด</h6><div id="outOfStockBox" class="small text-muted">-</div></div></div>
+          </div>
+        </section>
+
+        <!-- 2. รายงานผลผู้ป่วย -->
+        <section id="page-records" class="page-sec" style="display:none;">
+          <div class="panel">
+            <div class="row g-2 mb-3">
+              <div class="col-md-4"><input type="text" id="recQuery" class="form-control form-control-sm" placeholder="ค้นหาเลขที่ / รหัสผู้ป่วย / อาการ" onkeyup="loadRecords()"></div>
+              <div class="col-md-3">
+                <select id="recOutcome" class="form-select form-select-sm" onchange="loadRecords()">
+                  <option value="">ทุกสถานะ</option>
+                  <option value="สงบ">สงบ</option>
+                  <option value="ก้าวร้าว">ก้าวร้าว</option>
+                  <option value="เศร้าซึม">เศร้าซึม</option>
+                  <option value="พักสังเกต">พักสังเกต</option>
+                  <option value="เสร็จสิ้นการรักษา">เสร็จสิ้นการรักษา</option>
+                </select>
+              </div>
+              <div class="col-md-5 text-md-end d-flex flex-wrap gap-1 justify-content-md-end">
+                <button class="btn btn-zv-sage btn-sm" onclick="openRecordModal()">+ บันทึกเวชระเบียน</button>
+                <button class="btn btn-zv-lav btn-sm" onclick="exportRecordsCsv()">ส่งออก CSV</button>
+                <button class="btn btn-zv-outline btn-sm" onclick="window.print()">พิมพ์</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover small align-middle">
+                <thead style="background:var(--zv-sage-light);">
+                  <tr><th>เลขที่</th><th>วัน-เวลาบันทึก</th><th>รหัสผู้ป่วย</th><th>วอร์ด</th><th>อาการสำคัญ</th><th>ผลการดูแล</th><th>สถานะ</th><th class="text-center">ล็อก</th></tr>
+                </thead>
+                <tbody id="recordsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. แผนผังโรงพยาบาล -->
+        <section id="page-floorplan" class="page-sec" style="display:none;">
+          <div class="panel classic-double-border">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2" style="border-bottom:1px solid var(--zv-border);">
+              <div>
+                <h5 class="font-th mb-0">Zvezda Verkhoyansk</h5>
+                <small class="text-muted">เลือกชั้นและกดหมุดเพื่อดูรายละเอียดห้อง</small>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-zv-outline btn-sm" onclick="reloadFloorplanFrame()">
+                  <i class="bi bi-arrow-clockwise me-1"></i> โหลดใหม่
+                </button>
+                <a href="https://pookynee-debug.github.io/zvezda-verkhoyansk-assets/floorplan/"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-zv-sage btn-sm">
+                  <i class="bi bi-arrows-fullscreen me-1"></i> เปิดเต็มจอ
+                </a>
+              </div>
+            </div>
+            <div id="floorplanContainer" class="floorplan-frame-box"></div>
+          </div>
+        </section>
+
+        <!-- 4. ทะเบียนบุคลากร -->
+        <section id="page-staff" class="page-sec" style="display:none;">
+          <div class="panel classic-double-border">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2" style="border-bottom:1px solid var(--zv-border);">
+              <h5 class="font-th mb-0">ทะเบียนบุคลากรทางการแพทย์</h5>
+              <button class="btn btn-zv-sage btn-sm his-only" onclick="openStaffModal()">+ เพิ่มบุคลากร</button>
+            </div>
+
+            <div class="mb-3">
+              <a href="https://docs.google.com/spreadsheets/d/10jVJRU7A9b0fCMV3FusDyD05syVWC4ogyVQ7Xu_FCeo/edit?usp=drivesdk"
+                 target="_blank" rel="noopener noreferrer"
+                 class="btn btn-zv-lav btn-sm w-100 py-2 fw-medium">
+                <i class="bi bi-box-arrow-up-right me-1"></i> คลิกเพื่อเข้าสู่สถานะตัวละคร
+              </a>
+            </div>
+
+            <div class="mb-3 border rounded-3 p-2">
+              <button class="collapse-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#secNpc" aria-expanded="true">
+                <span class="staff-section-title staff-section-npc">NPC</span>
+                <i class="bi bi-chevron-down me-2"></i>
+              </button>
+              <div id="secNpc" class="collapse show mt-3"><div id="staffNpcGrid" class="staff-grid"></div></div>
+            </div>
+
+            <div class="mb-3 border rounded-3 p-2">
+              <button class="collapse-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#secPatient" aria-expanded="true">
+                <span class="staff-section-title staff-section-patient">PATIENT</span>
+                <i class="bi bi-chevron-down me-2"></i>
+              </button>
+              <div id="secPatient" class="collapse show mt-3"><div id="staffPatientGrid" class="staff-grid"></div></div>
+            </div>
+
+            <div class="border rounded-3 p-2">
+              <button class="collapse-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#secPlayer" aria-expanded="true">
+                <span class="staff-section-title staff-section-player">PLAYER</span>
+                <i class="bi bi-chevron-down me-2"></i>
+              </button>
+              <div id="secPlayer" class="collapse show mt-3"><div id="staffPlayerGrid" class="staff-grid"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ห้องพักบุคลากร -->
+        <section id="page-rooms" class="page-sec" style="display:none;">
+          <div class="panel classic-double-border">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2" style="border-bottom:1px solid var(--zv-border);">
+              <div><h5 class="font-th mb-0">ห้องพักบุคลากร</h5></div>
+              <button class="btn btn-zv-outline btn-sm" onclick="loadStaffRooms()">รีเฟรชห้องพัก</button>
+            </div>
+
+            <div class="mb-4 border rounded-3 p-3">
+              <button class="collapse-toggle mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#secRoomTrainee" aria-expanded="true">
+                <span class="staff-section-title staff-section-player">ห้องพักแพทย์ฝึกหัด</span>
+                <i class="bi bi-chevron-down me-2"></i>
+              </button>
+              <div id="secRoomTrainee" class="collapse show"><div id="roomTraineeGrid" class="row g-3"></div></div>
+            </div>
+
+            <div class="border rounded-3 p-3">
+              <button class="collapse-toggle mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#secRoomSenior" aria-expanded="true">
+                <span class="staff-section-title staff-section-npc">ห้องพักเจ้าหน้าที่ระดับสูง</span>
+                <i class="bi bi-chevron-down me-2"></i>
+              </button>
+              <div id="secRoomSenior" class="collapse show"><div id="roomSeniorGrid" class="row g-3"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. ยื่นคำร้องขอเบิกใช้ -->
+        <section id="page-requisitions" class="page-sec" style="display:none;">
+          <div class="row g-3">
+            <div class="col-lg-5">
+              <div class="panel">
+                <h6 class="font-th mb-3">ยื่นคำร้องขอเบิกใช้ยาและเวชภัณฑ์</h6>
+                <form onsubmit="submitRequisition(event)">
+                  <div class="mb-2"><label class="form-label small">ชื่อผู้ยื่นคำร้อง *</label><input type="text" id="reqRequester" class="form-control form-control-sm" required placeholder="กรอกชื่อผู้ยื่นคำร้อง"></div>
+                  <div class="mb-2"><label class="form-label small">วัน/เดือน/ปี และเวลาที่ยื่นคำร้อง *</label><input type="datetime-local" id="reqDatetime" class="form-control form-control-sm" required></div>
+                  <div class="mb-2"><label class="form-label small">แผนก / วอร์ดผู้เบิก</label><select id="reqDept" class="form-select form-select-sm" required><option value="จิตเวชผู้ใหญ่">จิตเวชผู้ใหญ่</option><option value="จิตเวชเด็ก">จิตเวชเด็ก</option><option value="จิตเวชพิเศษ">จิตเวชพิเศษ</option><option value="สารสนเทศ">สารสนเทศ</option></select></div>
+                  <div class="mb-2"><label class="form-label small">ความเร่งด่วน</label><select id="reqUrgency" class="form-select form-select-sm"><option>ปกติ</option><option>เร่งด่วน</option><option>ฉุกเฉิน</option></select></div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-7"><select id="reqSupplySelect" class="form-select form-select-sm"></select></div>
+                    <div class="col-3"><input type="number" id="reqQty" class="form-control form-control-sm" min="1" value="1"></div>
+                    <div class="col-2"><button type="button" class="btn btn-zv-outline btn-sm w-100" onclick="addReqItem()">+</button></div>
+                  </div>
+                  <ul class="list-group small mb-2" id="reqCartList"></ul>
+                  <div class="mb-3"><label class="form-label small">หมายเหตุ</label><input type="text" id="reqNote" class="form-control form-control-sm"></div>
+                  <button class="btn btn-zv-sage btn-sm w-100">ส่งคำร้องขอเบิกใช้</button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="panel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="font-th mb-0">รายการคำร้องเบิกใช้</h6>
+                  <button type="button" id="btnRefreshReq" class="btn btn-zv-outline btn-sm" onclick="loadRequisitions(true)">รีเฟรชรายการ</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover small align-middle">
+                    <thead style="background:var(--zv-lavender-light);">
+                      <tr>
+                        <th>เลขที่</th>
+                        <th>ผู้ยื่นคำร้อง</th>
+                        <th>แผนก/วอร์ด</th>
+                        <th>สถานะ</th>
+                        <th id="reqDatetimeTh" class="text-nowrap non-his-only" style="display:none;">วัน-เวลาที่ขอเบิก</th>
+                        <th id="reqActionTh" class="text-end his-only">ตรวจสอบ / จัดการ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reqTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. คลังยาและเวชภัณฑ์ -->
+        <section id="page-inventory" class="page-sec" style="display:none;">
+          <div class="panel">
+            <button class="collapse-toggle mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#secInvStock" aria-expanded="true">
+              <h5 class="font-th mb-0">คลังยาและเวชภัณฑ์</h5>
+              <i class="bi bi-chevron-down me-2"></i>
+            </button>
+            <div id="secInvStock" class="collapse show">
+              <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+                <button class="btn btn-zv-outline btn-sm" onclick="loadInventory()">รีเฟรชคลัง</button>
+                <button class="btn btn-zv-lav btn-sm his-only" onclick="openSupplyModal()">+ เพิ่มรายการเวชภัณฑ์</button>
+              </div>
+              <div class="table-responsive mb-4">
+                <table class="table table-hover small align-middle">
+                  <thead style="background:var(--zv-sage-light);">
+                    <tr><th>รหัส</th><th>ชื่อเวชภัณฑ์</th><th>หมวดหมู่</th><th class="text-center">คงเหลือ</th><th class="text-center">ขั้นต่ำ</th><th>หมดอายุ</th><th>จุดเก็บ</th><th class="text-end his-only">รับ/จ่าย</th></tr>
+                  </thead>
+                  <tbody id="invTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <button class="collapse-toggle mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#secInvLedger" aria-expanded="true">
+              <h6 class="font-th mb-0">บัญชีคุมยอดรับเข้า-จ่ายออกล่าสุด</h6>
+              <i class="bi bi-chevron-down me-2"></i>
+            </button>
+            <div id="secInvLedger" class="collapse show">
+              <div class="table-responsive">
+                <table class="table table-bordered table-sm small">
+                  <thead style="background:var(--zv-lavender-light);"><tr><th>เวลา</th><th>อ้างอิง</th><th>ประเภท</th><th class="text-end">จำนวน</th><th class="text-end">คงเหลือ</th><th>หมายเหตุ</th></tr></thead>
+                  <tbody id="ledgerTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Record Modal -->
+  <div class="modal fade" id="recordModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">บันทึก / แก้ไขรายงานผลผู้ป่วย</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <form onsubmit="submitRecord(event)"><div class="modal-body small">
+      <input type="hidden" id="rVisitId"><input type="hidden" id="rRecordNo">
+      <div class="row g-2">
+        <div class="col-md-4"><label class="form-label">รหัสผู้ป่วย (HN) *</label><input type="text" id="rHn" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label">วัน/เดือน/ปีและเวลาที่บันทึก *</label><input type="datetime-local" id="rRecordedAt" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><label class="form-label">วอร์ด / แผนก</label><select id="rWard" class="form-select form-select-sm"><option value="จิตเวชผู้ใหญ่">จิตเวชผู้ใหญ่</option><option value="จิตเวชเด็ก">จิตเวชเด็ก</option><option value="จิตเวชพิเศษ">จิตเวชพิเศษ</option><option value="สารสนเทศ">สารสนเทศ</option></select></div>
+        <div class="col-md-6"><label class="form-label">สถานะ</label><select id="rOutcome" class="form-select form-select-sm"><option value="สงบ">สงบ</option><option value="ก้าวร้าว">ก้าวร้าว</option><option value="เศร้าซึม">เศร้าซึม</option><option value="พักสังเกต">พักสังเกต</option><option value="เสร็จสิ้นการรักษา">เสร็จสิ้นการรักษา</option></select></div>
+        <div class="col-md-6"><label class="form-label">ชื่อผู้เขียนบันทึก *</label><input type="text" id="rAuthor" class="form-control form-control-sm" required placeholder="ระบุชื่อผู้เขียนบันทึก"></div>
+        <div class="col-12"><label class="form-label">อาการสำคัญ *</label><input type="text" id="rComplaint" class="form-control form-control-sm" required></div>
+        <div class="col-12"><label class="form-label">ผลการดูแล / การประเมิน</label><textarea id="rAssessment" class="form-control form-control-sm" rows="2"></textarea></div>
+        <div class="col-md-6"><label class="form-label">หมวดยาที่ให้</label><select id="rMedCategory" class="form-select form-select-sm" onchange="syncMedInput()"><option value="">-- เลือกจากคลังยา --</option></select></div>
+        <div class="col-md-6"><label class="form-label">รายละเอียดยาที่ให้</label><input type="text" id="rMed" class="form-control form-control-sm" placeholder="ระบุยาหรือเลือกจากหมวด"></div>
+        <div class="col-12 his-only"><div class="form-check"><input class="form-check-input" type="checkbox" id="rLock"><label class="form-check-label" for="rLock">ล็อกเวชระเบียน</label></div></div>
+      </div>
+    </div><div class="modal-footer"><button type="submit" class="btn btn-zv-sage btn-sm">บันทึก</button></div></form>
+  </div></div></div>
+
+  <!-- Staff Modal -->
+  <div class="modal fade" id="staffModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">ข้อมูลบุคลากร</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <form onsubmit="submitStaff(event)"><div class="modal-body small">
+      <input type="hidden" id="sId"><input type="hidden" id="sPhotoUrl">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="staff-modal-34"><img id="sPhotoPreview" src="https://lh3.googleusercontent.com/d/1eVRB81EwZ1Qbca5-QC6Ax8T_NLs4bjfx" alt="preview"></div>
+        <div class="flex-1"><label class="form-label mb-1 fw-medium">แนบรูปภาพ (3:4)</label><input type="file" id="sPhotoFile" class="form-control form-control-sm" accept="image/*" onchange="handlePhotoFileChange(this)"></div>
+      </div>
+      <div class="mb-2"><label class="form-label">ชื่อ-นามสกุล *</label><input type="text" id="sName" class="form-control form-control-sm" required></div>
+      <div class="row g-2 mb-2">
+        <div class="col-6"><label class="form-label">หมวด *</label><select id="sCategory" class="form-select form-select-sm"><option value="PLAYER">PLAYER</option><option value="NPC">NPC</option><option value="PATIENT">PATIENT</option></select></div>
+        <div class="col-6"><label class="form-label">รหัส</label><input type="text" id="sCode" class="form-control form-control-sm" required></div>
+      </div>
+      <div class="row g-2 mb-2">
+        <div class="col-6"><label class="form-label">Username</label><input type="text" id="sUser" class="form-control form-control-sm"></div>
+        <div class="col-6"><label class="form-label">รหัสผ่าน</label><input type="password" id="sPass" class="form-control form-control-sm"></div>
+      </div>
+      <div class="row g-2 mb-2">
+        <div class="col-6"><label class="form-label">ตำแหน่ง</label><select id="sRole" class="form-select form-select-sm"><option value="HIS Specialist">HIS Specialist</option><option value="Doctor">Doctor</option><option value="Nurse">Nurse</option><option value="Doctor's assistant">Doctor's assistant</option><option value="Janitor">Janitor</option><option value="Trainee">Trainee</option><option value="Patient">Patient</option></select></div>
+        <div class="col-6"><label class="form-label">แผนก / วอร์ด</label><select id="sDept" class="form-select form-select-sm"><option value="จิตเวชผู้ใหญ่">จิตเวชผู้ใหญ่</option><option value="จิตเวชเด็ก">จิตเวชเด็ก</option><option value="จิตเวชพิเศษ">จิตเวชพิเศษ</option><option value="สารสนเทศ">สารสนเทศ</option></select></div>
+      </div>
+      <div class="mb-2"><label class="form-label">กะเวร</label><input type="text" id="sShift" class="form-control form-control-sm" value="ปฏิบัติหน้าที่"></div>
+    </div><div class="modal-footer"><button type="submit" class="btn btn-zv-sage btn-sm">บันทึก</button></div></form>
+  </div></div></div>
+
+  <!-- Supply Modal -->
+  <div class="modal fade" id="supplyModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">เพิ่ม / แก้ไขเวชภัณฑ์</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <form onsubmit="submitSupply(event)"><div class="modal-body small">
+      <input type="hidden" id="spId">
+      <div class="row g-2">
+        <div class="col-4"><label class="form-label">รหัส *</label><input type="text" id="spCode" class="form-control form-control-sm" required></div>
+        <div class="col-8"><label class="form-label">ชื่อ *</label><input type="text" id="spName" class="form-control form-control-sm" required></div>
+        <div class="col-6"><label class="form-label">หมวดหมู่</label><input type="text" id="spCat" class="form-control form-control-sm" value="ยาจิตเวช"></div>
+        <div class="col-6"><label class="form-label">หน่วย</label><input type="text" id="spUnit" class="form-control form-control-sm" value="เม็ด"></div>
+        <div class="col-6" id="spStockWrap"><label class="form-label">ยอดเริ่มต้น</label><input type="number" id="spStock" class="form-control form-control-sm" value="0"></div>
+        <div class="col-6"><label class="form-label">ขั้นต่ำ</label><input type="number" id="spMin" class="form-control form-control-sm" value="10"></div>
+        <div class="col-6"><label class="form-label">หมดอายุ</label><input type="date" id="spExp" class="form-control form-control-sm"></div>
+        <div class="col-6"><label class="form-label">จุดเก็บ</label><input type="text" id="spZone" class="form-control form-control-sm" value="คลังหลัก"></div>
+      </div>
+    </div><div class="modal-footer"><button type="submit" class="btn btn-zv-lav btn-sm">บันทึก</button></div></form>
+  </div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ====== ใส่ URL ของ Google Apps Script Web App (/exec) ที่นี่ ======
+    const GAS_API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
+
+    const SESS_KEY = 'ZV_MED_SESSION_V14';
+    const WARDS = ['จิตเวชผู้ใหญ่', 'จิตเวชเด็ก', 'จิตเวชพิเศษ', 'สารสนเทศ'];
+    const DEFAULT_AVATAR = 'https://lh3.googleusercontent.com/d/1eVRB81EwZ1Qbca5-QC6Ax8T_NLs4bjfx';
+    const FLOORPLAN_URL = 'https://pookynee-debug.github.io/zvezda-verkhoyansk-assets/floorplan/';
+    let TOKEN = null, USER = null, SUPPLIES = [], REQ_CART = [], RECORDS = [], REQS = [], STAFF_LIST = [], WARD_CHART = null;
+    let STAFF_ROOMS = [], ROOM_STAFF_OPTIONS = [], FLOORPLAN_MOUNTED = false;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const loader = (on, txt='') => { document.getElementById('loaderText').textContent = txt; document.getElementById('globalLoader').style.display = on ? 'flex' : 'none'; };
+
+    // ฟังก์ชันเชื่อมต่อ GAS API ผ่าน fetch แทน google.script.run สำหรับ GitHub Pages
+    async function server(fn, ...args) {
+      if (!GAS_API_URL || GAS_API_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        throw new Error('กรุณาตั้งค่า GAS_API_URL ในไฟล์ index.html ให้เป็น URL ของ Google Apps Script Web App ก่อนใช้งาน');
+      }
+
+      // แยก token ออกมาจาก args ถ้าฟังก์ชันนั้นรับ token เป็นพารามิเตอร์ตัวแรก
+      const needsToken = fn !== 'forceBypassLoginCheck';
+      const token = needsToken ? args[0] : '';
+      const payloadArgs = needsToken ? args.slice(1) : args;
+
+      const response = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: fn,
+          token: token || '',
+          args: payloadArgs
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+      }
+
+      const res = await response.json();
+      if (res && res.expired) {
+        handleSessionExpired(res.message);
+        throw new Error(res.message || 'เซสชันหมดอายุ');
+      }
+      return res;
+    }
+
+    function handleSessionExpired(msg) {
+      loader(false);
+      localStorage.removeItem(SESS_KEY);
+      TOKEN = null; USER = null; FLOORPLAN_MOUNTED = false;
+      document.getElementById('appWrapper').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      Swal.fire('เซสชันหมดอายุ', msg || 'กรุณาเข้าสู่ระบบใหม่', 'info');
+    }
+
+    function nowDatetimeLocalValue() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function toDatetimeLocalValue(val) {
+      if (!val) return nowDatetimeLocalValue();
+      const m = String(val).trim().replace(' ', 'T').match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
+      return m ? m[1] : nowDatetimeLocalValue();
+    }
+
+    function getReqStatusBadgeClass(status) {
+      const st = String(status || '').trim();
+      if (st === 'จ่ายแล้ว' || st === 'อนุมัติแล้ว') return 'status-approved';
+      if (st === 'ปฏิเสธ' || st === 'ไม่อนุมัติ') return 'status-rejected';
+      if (st === 'รออนุมัติ') return 'status-pending';
+      return 'status-other';
+    }
+
+    function mountFloorplanFrame(forceReload = false) {
+      const box = document.getElementById('floorplanContainer');
+      if (!box) return;
+      if (FLOORPLAN_MOUNTED && !forceReload) return;
+      const src = forceReload ? `${FLOORPLAN_URL}?t=${Date.now()}` : FLOORPLAN_URL;
+      box.innerHTML = `<iframe src="${src}" title="Zvezda Verkhoyansk" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+      FLOORPLAN_MOUNTED = true;
+    }
+
+    function reloadFloorplanFrame() { mountFloorplanFrame(true); }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar'), bd = document.getElementById('sidebarBackdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open); bd?.classList.toggle('show', open);
+    }
+
+    function applyRolePermissions() {
+      const role = USER?.role || 'Trainee', isHis = role === 'HIS Specialist';
+      document.querySelectorAll('.nav-full').forEach(el => { el.style.display = ''; });
+      document.querySelectorAll('.his-only').forEach(el => { el.style.display = isHis ? '' : 'none'; });
+      document.querySelectorAll('.non-his-only').forEach(el => { el.style.display = isHis ? 'none' : ''; });
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault(); loader(true, 'กำลังตรวจสอบสิทธิ์...');
+      try {
+        const res = await server('forceBypassLoginCheck', document.getElementById('loginUser').value, document.getElementById('loginPass').value);
+        loader(false);
+        if (!res?.success) return Swal.fire('ผิดพลาด', res?.message || 'เข้าสู่ระบบไม่สำเร็จ', 'error');
+        TOKEN = res.token; USER = res.user;
+        localStorage.setItem(SESS_KEY, JSON.stringify({ TOKEN, USER }));
+        bootApp();
+      } catch (err) { loader(false); Swal.fire('ผิดพลาด', err.message, 'error'); }
+    }
+
+    function bootApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appWrapper').style.display = 'block';
+      document.getElementById('userNameLabel').textContent = USER.fullName;
+      document.getElementById('userRoleLabel').textContent = USER.role;
+      document.getElementById('reqDept').value = WARDS.includes(USER.department) ? USER.department : 'จิตเวชผู้ใหญ่';
+      document.getElementById('reqRequester').value = USER.fullName || '';
+      document.getElementById('reqDatetime').value = nowDatetimeLocalValue();
+      applyRolePermissions();
+      navigateTo('stats');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const raw = localStorage.getItem(SESS_KEY);
+      if (raw) { try { const p = JSON.parse(raw); if (p.TOKEN && p.USER) { TOKEN = p.TOKEN; USER = p.USER; bootApp(); } } catch (e) {} }
+    });
+
+    async function handleLogout() {
+      try { await server('logoutUser', TOKEN); } catch (e) {}
+      localStorage.removeItem(SESS_KEY); TOKEN = null; USER = null; FLOORPLAN_MOUNTED = false;
+      const box = document.getElementById('floorplanContainer'); if (box) box.innerHTML = '';
+      toggleSidebar(false);
+      document.getElementById('appWrapper').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function navigateTo(page) {
+      document.querySelectorAll('.page-sec').forEach(s => { s.style.display = 'none'; });
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.toggle('active', b.dataset.page === page); });
+      const el = document.getElementById('page-' + page); if (el) el.style.display = 'block';
+      const activeBtn = document.querySelector(`.nav-btn[data-page="${page}"]`);
+      if (activeBtn) document.getElementById('pageTitle').textContent = activeBtn.textContent.trim();
+      toggleSidebar(false);
+
+      if (page === 'stats') loadStats();
+      if (page === 'records') { loadInventory().then(fillMedCategorySelect); loadRecords(); }
+      if (page === 'floorplan') mountFloorplanFrame(false);
+      if (page === 'staff') loadStaff();
+      if (page === 'rooms') loadStaffRooms();
+      if (page === 'requisitions') {
+        if (!document.getElementById('reqRequester').value) document.getElementById('reqRequester').value = USER?.fullName || '';
+        if (!document.getElementById('reqDatetime').value) document.getElementById('reqDatetime').value = nowDatetimeLocalValue();
+        applyRolePermissions();
+        loadInventory().then(fillReqSelect); loadRequisitions();
+      }
+      if (page === 'inventory') loadInventory();
+    }
+
+    async function loadStats() {
+      loader(true, 'กำลังโหลดสถิติรายวัน...');
+      try {
+        const res = await server('getDailyStats', TOKEN, { date: document.getElementById('statsDate').value, ward: document.getElementById('statsWard').value });
+        loader(false);
+        if (!res?.success) return;
+        document.getElementById('kToday').textContent = res.kpi.todayVisits;
+        document.getElementById('kWard').textContent = Math.max(Number(res.kpi.activeWard || 0), 3);
+        document.getElementById('kReq').textContent = res.kpi.pendingReqs;
+        const outItems = res.outOfStockItems || [];
+        document.getElementById('kOut').textContent = outItems.length;
+        document.getElementById('outOfStockBox').innerHTML = outItems.length
+          ? outItems.map(i => `<div class="mb-1">• <b>${esc(i.name)}</b> (${esc(i.code)}) คงเหลือ ${i.stock} ${esc(i.unit)}</div>`).join('')
+          : 'ไม่มีเวชภัณฑ์ที่หมด';
+        const labels = ['จิตเวชผู้ใหญ่', 'จิตเวชเด็ก', 'จิตเวชพิเศษ'];
+        const values = labels.map(k => Number(res.byWard?.[k] ?? (k === 'จิตเวชพิเศษ' ? 3 : 0)));
+        if (WARD_CHART) WARD_CHART.destroy();
+        WARD_CHART = new Chart(document.getElementById('wardChart'), {
+          type: 'bar', data: { labels, datasets: [{ label: 'ผู้รับบริการ', data: values, backgroundColor: ['#9BBAA8', '#AF95BA', '#789A87'] }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+        });
+      } catch (e) { loader(false); }
+    }
+
+    function renderRecordsTable() {
+      document.getElementById('recordsTbody').innerHTML = RECORDS.map((r, idx) => `
+        <tr style="cursor:pointer;" onclick="openRecordModal(RECORDS[${idx}])">
+          <td class="fw-semibold">${esc(r.record_no)}</td>
+          <td class="text-nowrap">${esc(r.visit_datetime || '-')}</td>
+          <td>${esc(r.hn_code)}</td>
+          <td>${esc(r.ward_zone)}</td>
+          <td>${esc(r.chief_complaint)}</td>
+          <td>${esc(r.assessment || '-')}</td>
+          <td><span class="badge" style="background:var(--zv-sage-light);color:var(--zv-sage-dark);border:1px solid var(--zv-sage);">${esc(r.outcome_status)}</span></td>
+          <td class="text-center">${r.lock_flag ? '<i class="bi bi-lock-fill text-danger"></i>' : '-'}</td>
+        </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">ไม่มีข้อมูล</td></tr>';
+    }
+    async function loadRecords() {
+      const res = await server('getPatientReports', TOKEN, { query: document.getElementById('recQuery').value, outcome: document.getElementById('recOutcome').value });
+      if (!res?.success) return; RECORDS = res.data || []; renderRecordsTable();
+    }
+    function fillMedCategorySelect() {
+      const sel = document.getElementById('rMedCategory'); if (!sel) return;
+      const opts = ['<option value="">-- เลือกจากคลังยา --</option>'];
+      SUPPLIES.forEach(s => { const label = `${s.name} (${s.supply_code})`; opts.push(`<option value="${esc(label)}">${esc(label)}</option>`); });
+      sel.innerHTML = opts.join('');
+    }
+    function syncMedInput() { const val = document.getElementById('rMedCategory').value; if (val) document.getElementById('rMed').value = val; }
+    function openRecordModal(r = null) {
+      const isHis = USER?.role === 'HIS Specialist';
+      fillMedCategorySelect();
+      document.getElementById('rVisitId').value = r?.visit_id || '';
+      document.getElementById('rRecordNo').value = r?.record_no || '';
+      document.getElementById('rHn').value = r?.hn_code || '';
+      document.getElementById('rRecordedAt').value = r ? toDatetimeLocalValue(r.visit_datetime) : nowDatetimeLocalValue();
+      document.getElementById('rWard').value = WARDS.includes(r?.ward_zone) ? r.ward_zone : 'จิตเวชผู้ใหญ่';
+      document.getElementById('rOutcome').value = r?.outcome_status || 'พักสังเกต';
+      const authorInput = document.getElementById('rAuthor');
+      authorInput.value = isHis ? (r?.attending_staff || USER?.fullName || '') : (USER?.fullName || '');
+      authorInput.readOnly = !isHis;
+      document.getElementById('rComplaint').value = r?.chief_complaint || '';
+      document.getElementById('rAssessment').value = r?.assessment || '';
+      document.getElementById('rMed').value = r?.medication_given || '';
+      document.getElementById('rMedCategory').value = '';
+      document.getElementById('rLock').checked = Boolean(r?.lock_flag);
+      applyRolePermissions(); new bootstrap.Modal(document.getElementById('recordModal')).show();
+    }
+    async function submitRecord(e) {
+      e.preventDefault(); loader(true, 'กำลังบันทึกเวชระเบียน...');
+      try {
+        const res = await server('savePatientRecord', TOKEN, {
+          visit_id: document.getElementById('rVisitId').value, record_no: document.getElementById('rRecordNo').value,
+          hn_code: document.getElementById('rHn').value, visit_datetime: document.getElementById('rRecordedAt').value,
+          ward_zone: document.getElementById('rWard').value, outcome_status: document.getElementById('rOutcome').value,
+          attending_staff: document.getElementById('rAuthor').value, chief_complaint: document.getElementById('rComplaint').value,
+          assessment: document.getElementById('rAssessment').value, medication_given: document.getElementById('rMed').value,
+          lock_flag: document.getElementById('rLock').checked
+        });
+        loader(false);
+        if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'บันทึกไม่สำเร็จ', 'warning');
+        const modalEl = document.getElementById('recordModal');
+        (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).hide();
+        await Swal.fire('สำเร็จ', res.message, 'success'); await loadRecords();
+      } catch (err) { loader(false); Swal.fire('ผิดพลาด', err.message, 'error'); }
+    }
+    function exportRecordsCsv() {
+      const lines = [['เลขที่','วัน-เวลาบันทึก','รหัสผู้ป่วย','วอร์ด','อาการสำคัญ','ผลการดูแล','สถานะ'], ...RECORDS.map(r => [r.record_no,r.visit_datetime,r.hn_code,r.ward_zone,r.chief_complaint,r.assessment,r.outcome_status])];
+      const csv = '\uFEFF' + lines.map(row => row.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+      a.download = 'Zvezda_Patient_Reports.csv'; a.click(); server('logReportExport', TOKEN, 'patient_reports', RECORDS.length);
+    }
+
+    function handlePhotoFileChange(input) {
+      const file = input.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const targetRatio = 3 / 4; let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (img.width / img.height > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
+          else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
+          const canvas = document.createElement('canvas'); canvas.width = 300; canvas.height = 400;
+          canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, 300, 400);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('sPhotoUrl').value = dataUrl; document.getElementById('sPhotoPreview').src = dataUrl;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function renderStaffCard(s, isHis, cat, globalIdx) {
+      const isPatient = cat === 'PATIENT', displayCode = esc(s.staff_code || s.full_name || '-');
+      return `
+        <div class="staff-card">
+          <div class="staff-portrait-34"><img src="${esc(s.photo_url || DEFAULT_AVATAR)}" alt="${displayCode}"></div>
+          <div class="staff-meta">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-1 flex-wrap">
+                <span class="badge" style="background:var(--zv-lavender-light);color:var(--zv-lavender-dark);border:1px solid var(--zv-lavender);font-size:0.7rem;">${isPatient ? 'Patient' : esc(s.role)}</span>
+                <span class="badge bg-light text-dark border" style="font-size:0.68rem;">${esc(s.active_flag || 'Active')}</span>
+              </div>
+              <div class="fw-semibold mt-1 text-truncate">${isPatient ? displayCode : esc(s.full_name)}</div>
+              ${!isPatient ? `<div class="small text-muted"><b>${displayCode}</b></div>` : ''}
+              <div class="small text-muted">แผนก/วอร์ด: ${esc(s.department)}</div>
+              ${!isPatient ? `<div class="small text-muted">กะเวร: ${esc(s.shift_status)}</div>` : ''}
+            </div>
+            ${isHis ? `<div class="mt-2 d-flex justify-content-end gap-1">
+              <button class="btn btn-zv-outline btn-sm py-0 px-2" onclick="openStaffModal(STAFF_LIST[${globalIdx}])">แก้ไข</button>
+              <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteStaff('${esc(s.staff_id)}','${displayCode}')">ลบ</button>
+            </div>` : ''}
+          </div>
+        </div>`;
+    }
+    async function loadStaff() {
+      const res = await server('getStaffDirectory', TOKEN, ''); if (!res?.success) return;
+      const isHis = USER?.role === 'HIS Specialist';
+      STAFF_LIST = res.data || [];
+      document.getElementById('staffNpcGrid').innerHTML = STAFF_LIST.map((r, i) => ({ r, i })).filter(x => String(x.r.category || '').toUpperCase() === 'NPC').map(x => renderStaffCard(x.r, isHis, 'NPC', x.i)).join('') || '<div class="text-muted small py-2">ไม่มีข้อมูล</div>';
+      document.getElementById('staffPatientGrid').innerHTML = STAFF_LIST.map((r, i) => ({ r, i })).filter(x => String(x.r.category || '').toUpperCase() === 'PATIENT').map(x => renderStaffCard(x.r, isHis, 'PATIENT', x.i)).join('') || '<div class="text-muted small py-2">ไม่มีข้อมูล</div>';
+      document.getElementById('staffPlayerGrid').innerHTML = STAFF_LIST.map((r, i) => ({ r, i })).filter(x => !['NPC', 'PATIENT'].includes(String(x.r.category || '').toUpperCase())).map(x => renderStaffCard(x.r, isHis, 'PLAYER', x.i)).join('') || '<div class="text-muted small py-2">ไม่มีข้อมูล</div>';
+      applyRolePermissions();
+    }
+    function openStaffModal(s = null) {
+      document.getElementById('sId').value = s?.staff_id || ''; document.getElementById('sPhotoUrl').value = s?.photo_url || '';
+      document.getElementById('sPhotoPreview').src = s?.photo_url || DEFAULT_AVATAR; document.getElementById('sPhotoFile').value = '';
+      document.getElementById('sName').value = s?.full_name || ''; document.getElementById('sCategory').value = ['NPC','PLAYER','PATIENT'].includes(String(s?.category||'').toUpperCase()) ? String(s.category).toUpperCase() : 'PLAYER';
+      document.getElementById('sUser').value = s?.username || ''; document.getElementById('sPass').value = ''; document.getElementById('sCode').value = s?.staff_code || '';
+      document.getElementById('sRole').value = s?.role || 'Trainee'; document.getElementById('sDept').value = WARDS.includes(s?.department) ? s.department : 'จิตเวชผู้ใหญ่';
+      document.getElementById('sShift').value = s?.shift_status || 'ปฏิบัติหน้าที่';
+      new bootstrap.Modal(document.getElementById('staffModal')).show();
+    }
+    async function submitStaff(e) {
+      e.preventDefault(); loader(true, 'กำลังบันทึกบุคลากร...');
+      const res = await server('saveStaffMember', TOKEN, { staff_id: document.getElementById('sId').value, full_name: document.getElementById('sName').value, category: document.getElementById('sCategory').value, username: document.getElementById('sUser').value, password: document.getElementById('sPass').value, staff_code: document.getElementById('sCode').value, role: document.getElementById('sRole').value, department: document.getElementById('sDept').value, shift_status: document.getElementById('sShift').value, photo_url: document.getElementById('sPhotoUrl').value });
+      loader(false);
+      if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'บันทึกไม่สำเร็จ', 'warning');
+      bootstrap.Modal.getInstance(document.getElementById('staffModal')).hide(); Swal.fire('สำเร็จ', res.message, 'success'); loadStaff();
+    }
+    async function deleteStaff(staffId, name) {
+      const ask = await Swal.fire({ title: 'ยืนยันการลบ', text: `ต้องการลบ ${name} หรือไม่?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#dc3545' });
+      if (!ask.isConfirmed) return; loader(true, 'กำลังลบ...');
+      const res = await server('deleteStaffMember', TOKEN, staffId); loader(false);
+      if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'ลบไม่สำเร็จ', 'warning');
+      Swal.fire('สำเร็จ', res.message, 'success'); loadStaff();
+    }
+
+    function renderRoomCard(rm, isHis) {
+      const slotsHtml = [0, 1].map(idx => {
+        const val = rm.slots?.[idx] || '';
+        return `
+          <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 border mb-2" style="background:${val ? 'var(--zv-sage-light)' : '#FAFAFA'};">
+            <div class="min-w-0">
+              <div class="small text-muted">เตียงที่ ${idx + 1}</div>
+              <div class="fw-semibold text-truncate">${val ? esc(val) : '<span class="text-muted fw-normal">ว่าง</span>'}</div>
+            </div>
+            ${isHis ? `<div class="d-flex gap-1 flex-shrink-0">
+              <button class="btn btn-zv-sage btn-sm py-0 px-2" onclick="openAssignRoomModal('${esc(rm.room_id)}',${idx},'${esc(val)}')">${val ? 'เปลี่ยน' : '+ เพิ่ม'}</button>
+              ${val ? `<button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="clearRoomSlot('${esc(rm.room_id)}',${idx})">นำออก</button>` : ''}
+            </div>` : ''}
+          </div>`;
+      }).join('');
+      return `<div class="col-md-6 col-xl-4"><div class="border rounded-4 p-3 h-100 bg-white"><div class="mb-2"><div class="fw-bold font-th">${esc(rm.room_name)}</div><small class="text-muted">${esc(rm.room_id)}</small></div>${slotsHtml}<div class="small text-muted mt-2">${rm.updated_at ? `อัปเดต: ${esc(rm.updated_at)}` : 'ยังไม่มีการบันทึกเข้าพัก'}</div></div></div>`;
+    }
+    async function loadStaffRooms() {
+      loader(true, 'กำลังโหลดข้อมูลห้องพักบุคลากร...');
+      try {
+        const res = await server('getStaffRooms', TOKEN); loader(false);
+        if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'โหลดห้องพักไม่สำเร็จ', 'warning');
+        STAFF_ROOMS = res.rooms || []; ROOM_STAFF_OPTIONS = res.staffOptions || [];
+        const isHis = USER?.role === 'HIS Specialist';
+        document.getElementById('roomTraineeGrid').innerHTML = STAFF_ROOMS.filter(r => r.room_group === 'Trainee').map(r => renderRoomCard(r, isHis)).join('');
+        document.getElementById('roomSeniorGrid').innerHTML = STAFF_ROOMS.filter(r => r.room_group === 'Senior').map(r => renderRoomCard(r, isHis)).join('');
+      } catch (err) { loader(false); Swal.fire('ผิดพลาด', err.message, 'error'); }
+    }
+    async function openAssignRoomModal(roomId, slotIndex, currentVal) {
+      if (USER?.role !== 'HIS Specialist') return;
+      const names = [...new Set(ROOM_STAFF_OPTIONS.map(s => String(s.full_name || s.staff_code || '').trim()).filter(Boolean))];
+      const { value } = await Swal.fire({ title: `จัดคนเข้า ${roomId} (เตียง ${slotIndex + 1})`, html: `<select id="rmPreset" class="form-select mb-2" onchange="document.getElementById('rmInput').value=this.value"><option value="">-- เลือกผู้พัก / ไม่มีผู้พัก --</option><option value="__NONE__">ไม่มีผู้พัก</option>${names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select><input id="rmInput" class="form-control" value="${esc(currentVal || '')}">`, showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', preConfirm: () => { const raw = document.getElementById('rmInput').value.trim(); return raw === '__NONE__' ? '' : raw; } });
+      if (value === undefined) return; loader(true, 'กำลังบันทึกข้อมูลห้องพัก...');
+      const res = await server('assignStaffRoomSlot', TOKEN, { room_id: roomId, slot_index: slotIndex, occupant: value }); loader(false);
+      Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'บันทึกไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadStaffRooms();
+    }
+    async function clearRoomSlot(roomId, slotIndex) {
+      if (USER?.role !== 'HIS Specialist') return; loader(true, 'กำลังนำรายชื่อออก...');
+      const res = await server('assignStaffRoomSlot', TOKEN, { room_id: roomId, slot_index: slotIndex, occupant: '' }); loader(false);
+      Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'ดำเนินการไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadStaffRooms();
+    }
+
+    function renderInventoryTable() {
+      const isHis = USER?.role === 'HIS Specialist';
+      document.getElementById('invTbody').innerHTML = SUPPLIES.map((s, idx) => `
+        <tr>
+          <td class="fw-semibold">${esc(s.supply_code)}</td>
+          <td>${esc(s.name)}</td>
+          <td>${esc(s.category)}</td>
+          <td class="text-center"><span class="badge ${Number(s.current_stock)<=0?'bg-danger':(Number(s.current_stock)<=Number(s.min_stock)?'bg-warning text-dark':'bg-light text-dark border')}">${s.current_stock} ${esc(s.unit)}</span></td>
+          <td class="text-center">${s.min_stock}</td>
+          <td>${esc(s.expiry_date || '-')}</td>
+          <td>${esc(s.storage_zone || '-')}</td>
+          ${isHis ? `<td class="text-end text-nowrap">
+            <button class="btn btn-zv-outline btn-sm" onclick="openSupplyModal(SUPPLIES[${idx}])">แก้ไข</button>
+            <button class="btn btn-zv-lav btn-sm" onclick="quickLedger('${esc(s.supply_id)}','${esc(s.supply_code)}','${esc(s.name)}')">ปรับยอด</button>
+            <button class="btn btn-outline-danger btn-sm" onclick="deleteSupplyConfirm(${idx})">ลบ</button>
+          </td>` : ''}
+        </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">ไม่มีเวชภัณฑ์</td></tr>';
+      applyRolePermissions();
+    }
+    async function deleteSupplyConfirm(idx) {
+      const s = SUPPLIES[idx]; if (!s || USER?.role !== 'HIS Specialist') return;
+      const ask = await Swal.fire({ title: 'ยืนยันการลบเวชภัณฑ์', text: `ต้องการลบ "${s.name}" (${s.supply_code}) ออกจากคลังหรือไม่?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#dc3545' });
+      if (!ask.isConfirmed) return; loader(true, 'กำลังลบเวชภัณฑ์...');
+      const res = await server('deleteSupplyMaster', TOKEN, s.supply_id, s.supply_code); loader(false);
+      Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'ลบไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadInventory();
+    }
+    async function loadInventory() {
+      const res = await server('getInventory', TOKEN, ''); if (!res?.success) return;
+      SUPPLIES = res.supplies || []; renderInventoryTable(); fillReqSelect(); fillMedCategorySelect();
+      document.getElementById('ledgerTbody').innerHTML = (res.ledger || []).map(l => `<tr><td>${esc(l.tx_datetime)}</td><td>${esc(l.req_id)}</td><td>${esc(l.tx_type)}</td><td class="text-end">${l.qty}</td><td class="text-end">${l.balance_after}</td><td>${esc(l.note)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted py-2">ไม่มีประวัติ</td></tr>';
+    }
+    function fillReqSelect() { document.getElementById('reqSupplySelect').innerHTML = SUPPLIES.map(s => `<option value="${esc(s.supply_code||s.supply_id)}">${esc(s.name)} (${esc(s.supply_code)} · เหลือ ${s.current_stock})</option>`).join(''); }
+    function addReqItem() {
+      const key = document.getElementById('reqSupplySelect').value, qty = Number(document.getElementById('reqQty').value || 0);
+      const item = SUPPLIES.find(s => String(s.supply_code) === key || String(s.supply_id) === key);
+      if (!item || qty <= 0) return; REQ_CART.push({ supply_id: item.supply_id, supply_code: item.supply_code, name: item.name, qty }); renderReqCart();
+    }
+    function renderReqCart() { document.getElementById('reqCartList').innerHTML = REQ_CART.map((i, idx) => `<li class="list-group-item d-flex justify-content-between py-1">${esc(i.name)} x ${i.qty} <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="REQ_CART.splice(${idx},1);renderReqCart()">ลบ</button></li>`).join(''); }
+    async function submitRequisition(e) {
+      e.preventDefault();
+      if (!REQ_CART.length) {
+        const key = document.getElementById('reqSupplySelect').value, qty = Number(document.getElementById('reqQty').value || 0);
+        const item = SUPPLIES.find(s => String(s.supply_code) === key || String(s.supply_id) === key);
+        if (item && qty > 0) REQ_CART.push({ supply_id: item.supply_id, supply_code: item.supply_code, name: item.name, qty });
+      }
+      if (!REQ_CART.length) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกรายการเวชภัณฑ์อย่างน้อย 1 รายการ', 'warning');
+      loader(true, 'กำลังส่งคำร้อง...');
+      const res = await server('createRequisition', TOKEN, {
+        requester_name: document.getElementById('reqRequester').value,
+        req_datetime: document.getElementById('reqDatetime').value,
+        department: document.getElementById('reqDept').value,
+        urgency: document.getElementById('reqUrgency').value,
+        note: document.getElementById('reqNote').value,
+        items: REQ_CART
+      });
+      loader(false);
+      if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'ยื่นคำร้องไม่สำเร็จ', 'warning');
+      REQ_CART = []; renderReqCart(); document.getElementById('reqNote').value = '';
+      document.getElementById('reqDatetime').value = nowDatetimeLocalValue();
+      await Swal.fire('สำเร็จ', res.message, 'success'); await loadRequisitions();
+    }
+    async function loadRequisitions(showToast = false) {
+      const btn = document.getElementById('btnRefreshReq'); if (btn) btn.disabled = true; loader(true, 'กำลังรีเฟรชรายการคำร้อง...');
+      try {
+        const res = await server('getRequisitions', TOKEN, {}); loader(false); if (btn) btn.disabled = false;
+        if (!res?.success) { if (showToast) Swal.fire('แจ้งเตือน', res?.message || 'รีเฟรชไม่สำเร็จ', 'warning'); return; }
+        REQS = res.data || []; const isHis = USER?.role === 'HIS Specialist';
+        applyRolePermissions();
+        document.getElementById('reqTbody').innerHTML = REQS.map((r, idx) => `
+          <tr>
+            <td class="fw-semibold">${esc(r.req_id)}</td>
+            <td>${esc(r.requester_staff_id)}</td>
+            <td>${esc(r.department)}</td>
+            <td><span class="badge status-badge ${getReqStatusBadgeClass(r.status)}">${esc(r.status)}</span></td>
+            ${isHis
+              ? `<td class="text-end text-nowrap"><button type="button" class="btn btn-zv-outline btn-sm" onclick="inspectRequisition(${idx})">ดูคำร้อง</button> <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteRequisitionConfirm('${esc(r.req_id)}')">ลบ</button></td>`
+              : `<td class="text-nowrap text-muted">${esc(r.req_datetime || '-')}</td>`}
+          </tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">ไม่มีคำร้อง</td></tr>';
+        if (showToast) Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'รีเฟรชรายการคำร้องแล้ว', showConfirmButton: false, timer: 1400 });
+      } catch (err) { loader(false); if (btn) btn.disabled = false; if (showToast) Swal.fire('ผิดพลาด', err.message, 'error'); }
+    }
+    async function deleteRequisitionConfirm(reqId) {
+      if (USER?.role !== 'HIS Specialist') return;
+      const ask = await Swal.fire({ title: 'ยืนยันการลบคำร้อง', text: `ต้องการลบคำร้อง ${reqId} หรือไม่?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#dc3545' });
+      if (!ask.isConfirmed) return; loader(true, 'กำลังลบคำร้อง...');
+      const res = await server('deleteRequisition', TOKEN, reqId); loader(false);
+      Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'ลบไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadRequisitions();
+    }
+    async function inspectRequisition(idx) {
+      const r = REQS[idx]; if (!r) return; let items = []; try { items = JSON.parse(r.items_json || '[]'); } catch (e) {}
+      const itemsHtml = items.length ? `<ul class="list-group text-start small mb-3">${items.map(it => `<li class="list-group-item d-flex justify-content-between align-items-center"><span><b>${esc(it.name || it.supply_code || it.supply_id)}</b> <small class="text-muted">(${esc(it.supply_code || '')})</small></span><span class="badge bg-light text-dark border">x ${Number(it.qty || 0)}</span></li>`).join('')}</ul>` : '<div class="text-muted small mb-3">ไม่มีรายการเวชภัณฑ์</div>';
+      const isPending = r.status === 'รออนุมัติ';
+      const swalRes = await Swal.fire({ title: `คำร้อง ${esc(r.req_id)}`, html: `<div class="text-start small mb-2"><div><b>ผู้ยื่นคำร้อง:</b> ${esc(r.requester_staff_id || '-')}</div><div><b>แผนก/วอร์ด:</b> ${esc(r.department || '-')}</div><div><b>ความเร่งด่วน:</b> ${esc(r.urgency || 'ปกติ')}</div><div><b>เวลาที่ยื่น:</b> ${esc(r.req_datetime || '-')}</div><div><b>สถานะ:</b> <span class="badge status-badge ${getReqStatusBadgeClass(r.status)}">${esc(r.status || '-')}</span></div><div><b>หมายเหตุ:</b> ${esc(r.note||'-')}</div></div>${itemsHtml}`, showDenyButton: isPending, showCancelButton: true, showConfirmButton: isPending, confirmButtonText: 'อนุมัติ / จ่ายยา', denyButtonText: 'ปฏิเสธคำร้อง', cancelButtonText: 'ปิด' });
+      if (swalRes.isConfirmed) await reviewReq(r.req_id, 'APPROVE'); else if (swalRes.isDenied) await reviewReq(r.req_id, 'REJECT');
+    }
+    async function reviewReq(reqId, decision) {
+      loader(true, 'กำลังดำเนินการ...'); const res = await server('reviewRequisition', TOKEN, reqId, decision, ''); loader(false);
+      Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'ดำเนินการไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadRequisitions(); await loadInventory();
+    }
+
+    function openSupplyModal(s = null) {
+      document.getElementById('spId').value = s?.supply_id || ''; document.getElementById('spCode').value = s?.supply_code || ''; document.getElementById('spName').value = s?.name || '';
+      document.getElementById('spCat').value = s?.category || 'ยาจิตเวช'; document.getElementById('spUnit').value = s?.unit || 'เม็ด';
+      document.getElementById('spStock').value = s?.current_stock ?? 0; document.getElementById('spStockWrap').style.display = s ? 'none' : '';
+      document.getElementById('spMin').value = s?.min_stock ?? 10; document.getElementById('spExp').value = s?.expiry_date || ''; document.getElementById('spZone').value = s?.storage_zone || 'คลังหลัก';
+      new bootstrap.Modal(document.getElementById('supplyModal')).show();
+    }
+    async function submitSupply(e) {
+      e.preventDefault();
+      const payload = { supply_id: document.getElementById('spId').value, supply_code: document.getElementById('spCode').value, name: document.getElementById('spName').value, category: document.getElementById('spCat').value, unit: document.getElementById('spUnit').value, current_stock: Number(document.getElementById('spStock').value), min_stock: Number(document.getElementById('spMin').value), expiry_date: document.getElementById('spExp').value, storage_zone: document.getElementById('spZone').value };
+      loader(true, 'กำลังบันทึกเวชภัณฑ์...');
+      try {
+        const res = await server('saveSupplyMaster', TOKEN, payload); loader(false);
+        if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'บันทึกเวชภัณฑ์ไม่สำเร็จ', 'warning');
+        const modalEl = document.getElementById('supplyModal'); (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).hide();
+        await Swal.fire('สำเร็จ', res.message, 'success'); await loadInventory();
+      } catch (err) { loader(false); Swal.fire('ผิดพลาด', err.message, 'error'); }
+    }
+    async function quickLedger(supplyId, supplyCode, name) {
+      const { value } = await Swal.fire({ title: 'ปรับยอด: ' + name, html: '<select id="swT" class="form-select mb-2"><option value="IN">รับเข้า (+)</option><option value="OUT">จ่ายออก (-)</option></select><input id="swQ" type="number" min="1" value="1" class="form-control mb-2"><input id="swN" class="form-control" placeholder="หมายเหตุ">', showCancelButton: true, preConfirm: () => ({ tx_type: document.getElementById('swT').value, qty: Number(document.getElementById('swQ').value), note: document.getElementById('swN').value }) });
+      if (!value) return; loader(true, 'กำลังอัปเดตคลัง...');
+      const res = await server('postSupplyLedger', TOKEN, { supply_id: supplyId, supply_code: supplyCode, ...value }); loader(false);
+      Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'ปรับยอดไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadInventory();
+    }
+  </script>
+</body>
+</html>
