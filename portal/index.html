@@ -165,7 +165,6 @@
       </header>
 
       <main class="p-3 p-md-4 flex-1">
-        <!-- 1. สถิติรายวัน -->
         <section id="page-stats" class="page-sec">
           <div class="panel">
             <div class="row g-2 align-items-end">
@@ -196,7 +195,6 @@
           </div>
         </section>
 
-        <!-- 2. รายงานผลผู้ป่วย -->
         <section id="page-records" class="page-sec" style="display:none;">
           <div class="panel">
             <div class="row g-2 mb-3">
@@ -228,7 +226,6 @@
           </div>
         </section>
 
-        <!-- 3. แผนผังโรงพยาบาล -->
         <section id="page-floorplan" class="page-sec" style="display:none;">
           <div class="panel classic-double-border">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2" style="border-bottom:1px solid var(--zv-border);">
@@ -251,7 +248,6 @@
           </div>
         </section>
 
-        <!-- 4. ทะเบียนบุคลากร -->
         <section id="page-staff" class="page-sec" style="display:none;">
           <div class="panel classic-double-border">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2" style="border-bottom:1px solid var(--zv-border);">
@@ -293,7 +289,6 @@
           </div>
         </section>
 
-        <!-- 5. ห้องพักบุคลากร -->
         <section id="page-rooms" class="page-sec" style="display:none;">
           <div class="panel classic-double-border">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2" style="border-bottom:1px solid var(--zv-border);">
@@ -319,7 +314,6 @@
           </div>
         </section>
 
-        <!-- 6. ยื่นคำร้องขอเบิกใช้ -->
         <section id="page-requisitions" class="page-sec" style="display:none;">
           <div class="row g-3">
             <div class="col-lg-5">
@@ -367,7 +361,6 @@
           </div>
         </section>
 
-        <!-- 7. คลังยาและเวชภัณฑ์ -->
         <section id="page-inventory" class="page-sec" style="display:none;">
           <div class="panel">
             <button class="collapse-toggle mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#secInvStock" aria-expanded="true">
@@ -407,7 +400,6 @@
     </div>
   </div>
 
-  <!-- Record Modal -->
   <div class="modal fade" id="recordModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
     <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">บันทึก / แก้ไขรายงานผลผู้ป่วย</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitRecord(event)"><div class="modal-body small">
@@ -427,7 +419,6 @@
     </div><div class="modal-footer"><button type="submit" class="btn btn-zv-sage btn-sm">บันทึก</button></div></form>
   </div></div></div>
 
-  <!-- Staff Modal -->
   <div class="modal fade" id="staffModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
     <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">ข้อมูลบุคลากร</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitStaff(event)"><div class="modal-body small">
@@ -453,7 +444,6 @@
     </div><div class="modal-footer"><button type="submit" class="btn btn-zv-sage btn-sm">บันทึก</button></div></form>
   </div></div></div>
 
-  <!-- Supply Modal -->
   <div class="modal fade" id="supplyModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
     <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">เพิ่ม / แก้ไขเวชภัณฑ์</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitSupply(event)"><div class="modal-body small">
@@ -473,9 +463,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    // ====== ใส่ URL ของ Google Apps Script Web App (/exec) ที่นี่ ======
-    const GAS_API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
-
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxaWCQ5QuZG0b5_u39vZRVtn2gLP3uGRIZMHx-C-D-9HilnIsHAMr_MWPB7RKyiNxfT/exec';
     const SESS_KEY = 'ZV_MED_SESSION_V14';
     const WARDS = ['จิตเวชผู้ใหญ่', 'จิตเวชเด็ก', 'จิตเวชพิเศษ', 'สารสนเทศ'];
     const DEFAULT_AVATAR = 'https://lh3.googleusercontent.com/d/1eVRB81EwZ1Qbca5-QC6Ax8T_NLs4bjfx';
@@ -486,13 +474,7 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const loader = (on, txt='') => { document.getElementById('loaderText').textContent = txt; document.getElementById('globalLoader').style.display = on ? 'flex' : 'none'; };
 
-    // ฟังก์ชันเชื่อมต่อ GAS API ผ่าน fetch แทน google.script.run สำหรับ GitHub Pages
     async function server(fn, ...args) {
-      if (!GAS_API_URL || GAS_API_URL.includes('YOUR_DEPLOYMENT_ID')) {
-        throw new Error('กรุณาตั้งค่า GAS_API_URL ในไฟล์ index.html ให้เป็น URL ของ Google Apps Script Web App ก่อนใช้งาน');
-      }
-
-      // แยก token ออกมาจาก args ถ้าฟังก์ชันนั้นรับ token เป็นพารามิเตอร์ตัวแรก
       const needsToken = fn !== 'forceBypassLoginCheck';
       const token = needsToken ? args[0] : '';
       const payloadArgs = needsToken ? args.slice(1) : args;
@@ -500,18 +482,17 @@
       const response = await fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: fn,
-          token: token || '',
-          args: payloadArgs
-        })
+        body: JSON.stringify({ action: fn, token: token || '', args: payloadArgs })
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP Error: ${response.status}`);
+      const text = await response.text();
+      let res;
+      try {
+        res = JSON.parse(text);
+      } catch (e) {
+        throw new Error('ตอบกลับไม่ใช่ JSON (ตรวจสิทธิ์ Who has access: Anyone และการ Deploy ล่าสุด)');
       }
 
-      const res = await response.json();
       if (res && res.expired) {
         handleSessionExpired(res.message);
         throw new Error(res.message || 'เซสชันหมดอายุ');
@@ -579,7 +560,7 @@
         loader(false);
         if (!res?.success) return Swal.fire('ผิดพลาด', res?.message || 'เข้าสู่ระบบไม่สำเร็จ', 'error');
         TOKEN = res.token; USER = res.user;
-        localStorage.setItem(SESS_KEY, JSON.stringify({ TOKEN, USER }));
+        localStorage.setItem(SESS_KEY, JSON.stringify({ token: TOKEN, user: USER }));
         bootApp();
       } catch (err) { loader(false); Swal.fire('ผิดพลาด', err.message, 'error'); }
     }
@@ -598,7 +579,12 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const raw = localStorage.getItem(SESS_KEY);
-      if (raw) { try { const p = JSON.parse(raw); if (p.TOKEN && p.USER) { TOKEN = p.TOKEN; USER = p.USER; bootApp(); } } catch (e) {} }
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          if (p.token && p.user) { TOKEN = p.token; USER = p.user; bootApp(); }
+        } catch (e) {}
+      }
     });
 
     async function handleLogout() {
