@@ -88,6 +88,8 @@
     .staff-modal-34 img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .staff-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
 
+    .readonly-box { background: var(--zv-sage-light); border: 1px solid var(--zv-border); border-radius: 10px; padding: 0.5rem 0.75rem; min-height: 36px; white-space: pre-wrap; word-break: break-word; }
+
     @media (max-width: 991.98px) {
       .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
@@ -211,14 +213,14 @@
               </div>
               <div class="col-md-5 text-md-end d-flex flex-wrap gap-1 justify-content-md-end">
                 <button class="btn btn-zv-sage btn-sm" onclick="openRecordModal()">+ บันทึกเวชระเบียน</button>
-                <button class="btn btn-zv-lav btn-sm" onclick="exportRecordsCsv()">ส่งออก CSV</button>
-                <button class="btn btn-zv-outline btn-sm" onclick="window.print()">พิมพ์</button>
+                <button class="btn btn-zv-lav btn-sm his-only" onclick="exportRecordsCsv()">ส่งออก CSV</button>
+                <button class="btn btn-zv-outline btn-sm his-only" onclick="window.print()">พิมพ์</button>
               </div>
             </div>
             <div class="table-responsive">
               <table class="table table-hover small align-middle">
                 <thead style="background:var(--zv-sage-light);">
-                  <tr><th>เลขที่</th><th>วัน-เวลาบันทึก</th><th>รหัสผู้ป่วย</th><th>วอร์ด</th><th>อาการสำคัญ</th><th>ผลการดูแล</th><th>สถานะ</th><th class="text-center">ล็อก</th></tr>
+                  <tr><th>เลขที่</th><th>วัน-เวลาบันทึก</th><th>รหัสผู้ป่วย</th><th>วอร์ด</th><th>อาการสำคัญ</th><th>ผลการดูแล</th><th>สถานะ</th><th class="text-center">ล็อก</th><th class="text-end">รายละเอียด</th></tr>
                 </thead>
                 <tbody id="recordsTbody"></tbody>
               </table>
@@ -400,8 +402,36 @@
     </div>
   </div>
 
+  <!-- Record View Modal (อ่านอย่างเดียวสำหรับ Trainee / NPC) -->
+  <div class="modal fade" id="recordViewModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;">
+      <h5 class="modal-title font-th">รายละเอียดรายงานผลผู้ป่วย (อ่านอย่างเดียว)</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body small">
+      <div class="row g-2">
+        <div class="col-md-4"><div class="text-muted mb-1">เลขที่เวชระเบียน</div><div class="readonly-box fw-semibold" id="vRecordNo">-</div></div>
+        <div class="col-md-4"><div class="text-muted mb-1">วัน-เวลาบันทึก</div><div class="readonly-box" id="vDatetime">-</div></div>
+        <div class="col-md-4"><div class="text-muted mb-1">รหัสผู้ป่วย (HN)</div><div class="readonly-box" id="vHn">-</div></div>
+        <div class="col-md-4"><div class="text-muted mb-1">วอร์ด / แผนก</div><div class="readonly-box" id="vWard">-</div></div>
+        <div class="col-md-4"><div class="text-muted mb-1">สถานะ</div><div class="readonly-box" id="vOutcome">-</div></div>
+        <div class="col-md-4"><div class="text-muted mb-1">การล็อกเวชระเบียน</div><div class="readonly-box" id="vLock">-</div></div>
+        <div class="col-md-6"><div class="text-muted mb-1">ชื่อผู้เขียนบันทึก</div><div class="readonly-box" id="vAuthor">-</div></div>
+        <div class="col-md-6"><div class="text-muted mb-1">รหัสอ้างอิง (Visit ID)</div><div class="readonly-box" id="vVisitId">-</div></div>
+        <div class="col-12"><div class="text-muted mb-1">อาการสำคัญ</div><div class="readonly-box" id="vComplaint">-</div></div>
+        <div class="col-12"><div class="text-muted mb-1">ผลการดูแล / การประเมิน</div><div class="readonly-box" id="vAssessment">-</div></div>
+        <div class="col-12"><div class="text-muted mb-1">ยาที่ให้</div><div class="readonly-box" id="vMed">-</div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-zv-outline btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> พิมพ์</button>
+      <button type="button" class="btn btn-zv-sage btn-sm" data-bs-dismiss="modal">ปิด</button>
+    </div>
+  </div></div></div>
+
+  <!-- Record Modal (HIS แก้ไข / เพิ่มได้; Trainee และ NPC เพิ่มได้อย่างเดียว) -->
   <div class="modal fade" id="recordModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
-    <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">บันทึก / แก้ไขรายงานผลผู้ป่วย</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th" id="recordModalTitle">บันทึก / แก้ไขรายงานผลผู้ป่วย</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitRecord(event)"><div class="modal-body small">
       <input type="hidden" id="rVisitId"><input type="hidden" id="rRecordNo">
       <div class="row g-2">
@@ -419,6 +449,7 @@
     </div><div class="modal-footer"><button type="submit" class="btn btn-zv-sage btn-sm">บันทึก</button></div></form>
   </div></div></div>
 
+  <!-- Staff Modal -->
   <div class="modal fade" id="staffModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
     <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">ข้อมูลบุคลากร</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitStaff(event)"><div class="modal-body small">
@@ -453,6 +484,7 @@
     </div><div class="modal-footer"><button type="submit" class="btn btn-zv-sage btn-sm">บันทึก</button></div></form>
   </div></div></div>
 
+  <!-- Supply Modal -->
   <div class="modal fade" id="supplyModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
     <div class="modal-header" style="background:linear-gradient(90deg,var(--zv-sage-dark),var(--zv-lavender-dark));color:#fff;"><h5 class="modal-title font-th">เพิ่ม / แก้ไขเวชภัณฑ์</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
     <form onsubmit="submitSupply(event)"><div class="modal-body small">
@@ -482,6 +514,7 @@
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const loader = (on, txt='') => { document.getElementById('loaderText').textContent = txt; document.getElementById('globalLoader').style.display = on ? 'flex' : 'none'; };
+    const isHisRole = () => USER?.role === 'HIS Specialist';
 
     async function server(fn, ...args) {
       const needsToken = fn !== 'forceBypassLoginCheck';
@@ -556,7 +589,7 @@
     }
 
     function applyRolePermissions() {
-      const role = USER?.role || 'Trainee', isHis = role === 'HIS Specialist';
+      const isHis = isHisRole();
       document.querySelectorAll('.nav-full').forEach(el => { el.style.display = ''; });
       document.querySelectorAll('.his-only').forEach(el => { el.style.display = isHis ? '' : 'none'; });
       document.querySelectorAll('.non-his-only').forEach(el => { el.style.display = isHis ? 'none' : ''; });
@@ -652,8 +685,9 @@
     }
 
     function renderRecordsTable() {
+      const isHis = isHisRole();
       document.getElementById('recordsTbody').innerHTML = RECORDS.map((r, idx) => `
-        <tr style="cursor:pointer;" onclick="openRecordModal(RECORDS[${idx}])">
+        <tr ${isHis ? `style="cursor:pointer;" onclick="openRecordModal(RECORDS[${idx}])"` : ''}>
           <td class="fw-semibold">${esc(r.record_no)}</td>
           <td class="text-nowrap">${esc(r.visit_datetime || '-')}</td>
           <td>${esc(r.hn_code)}</td>
@@ -662,8 +696,31 @@
           <td>${esc(r.assessment || '-')}</td>
           <td><span class="badge" style="background:var(--zv-sage-light);color:var(--zv-sage-dark);border:1px solid var(--zv-sage);">${esc(r.outcome_status)}</span></td>
           <td class="text-center">${r.lock_flag ? '<i class="bi bi-lock-fill text-danger"></i>' : '-'}</td>
-        </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">ไม่มีข้อมูล</td></tr>';
+          <td class="text-end text-nowrap">
+            ${isHis
+              ? `<button type="button" class="btn btn-zv-outline btn-sm py-0 px-2" onclick="event.stopPropagation();openRecordModal(RECORDS[${idx}])">แก้ไข</button>`
+              : `<button type="button" class="btn btn-zv-outline btn-sm py-0 px-2" onclick="openRecordViewModal(${idx})">ดู</button>`}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="9" class="text-center text-muted py-3">ไม่มีข้อมูล</td></tr>';
     }
+
+    function openRecordViewModal(idx) {
+      const r = RECORDS[idx];
+      if (!r) return;
+      document.getElementById('vRecordNo').textContent = r.record_no || '-';
+      document.getElementById('vDatetime').textContent = r.visit_datetime || '-';
+      document.getElementById('vHn').textContent = r.hn_code || '-';
+      document.getElementById('vWard').textContent = r.ward_zone || '-';
+      document.getElementById('vOutcome').textContent = r.outcome_status || '-';
+      document.getElementById('vLock').textContent = r.lock_flag ? 'ล็อกแล้ว' : 'ไม่ล็อก';
+      document.getElementById('vAuthor').textContent = r.attending_staff || '-';
+      document.getElementById('vVisitId').textContent = r.visit_id || '-';
+      document.getElementById('vComplaint').textContent = r.chief_complaint || '-';
+      document.getElementById('vAssessment').textContent = r.assessment || '-';
+      document.getElementById('vMed').textContent = r.medication_given || '-';
+      new bootstrap.Modal(document.getElementById('recordViewModal')).show();
+    }
+
     async function loadRecords() {
       const res = await server('getPatientReports', TOKEN, { query: document.getElementById('recQuery').value, outcome: document.getElementById('recOutcome').value });
       if (!res?.success) return; RECORDS = res.data || []; renderRecordsTable();
@@ -676,7 +733,12 @@
     }
     function syncMedInput() { const val = document.getElementById('rMedCategory').value; if (val) document.getElementById('rMed').value = val; }
     function openRecordModal(r = null) {
-      const isHis = USER?.role === 'HIS Specialist';
+      const isHis = isHisRole();
+      if (r && !isHis) {
+        Swal.fire('จำกัดสิทธิ์', 'เฉพาะ HIS Specialist เท่านั้นที่สามารถแก้ไขรายงานผลผู้ป่วยได้', 'info');
+        return;
+      }
+      document.getElementById('recordModalTitle').textContent = r ? 'แก้ไขรายงานผลผู้ป่วย' : 'บันทึกเวชระเบียนใหม่';
       fillMedCategorySelect();
       document.getElementById('rVisitId').value = r?.visit_id || '';
       document.getElementById('rRecordNo').value = r?.record_no || '';
@@ -695,15 +757,22 @@
       applyRolePermissions(); new bootstrap.Modal(document.getElementById('recordModal')).show();
     }
     async function submitRecord(e) {
-      e.preventDefault(); loader(true, 'กำลังบันทึกเวชระเบียน...');
+      e.preventDefault();
+      const isEditing = Boolean(document.getElementById('rVisitId').value || document.getElementById('rRecordNo').value);
+      if (isEditing && !isHisRole()) {
+        Swal.fire('จำกัดสิทธิ์', 'เฉพาะ HIS Specialist เท่านั้นที่สามารถแก้ไขบันทึกเดิมได้', 'warning');
+        return;
+      }
+      loader(true, 'กำลังบันทึกเวชระเบียน...');
       try {
         const res = await server('savePatientRecord', TOKEN, {
-          visit_id: document.getElementById('rVisitId').value, record_no: document.getElementById('rRecordNo').value,
+          visit_id: isEditing ? document.getElementById('rVisitId').value : '',
+          record_no: isEditing ? document.getElementById('rRecordNo').value : '',
           hn_code: document.getElementById('rHn').value, visit_datetime: document.getElementById('rRecordedAt').value,
           ward_zone: document.getElementById('rWard').value, outcome_status: document.getElementById('rOutcome').value,
           attending_staff: document.getElementById('rAuthor').value, chief_complaint: document.getElementById('rComplaint').value,
           assessment: document.getElementById('rAssessment').value, medication_given: document.getElementById('rMed').value,
-          lock_flag: document.getElementById('rLock').checked
+          lock_flag: isHisRole() ? document.getElementById('rLock').checked : false
         });
         loader(false);
         if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'บันทึกไม่สำเร็จ', 'warning');
@@ -713,6 +782,7 @@
       } catch (err) { loader(false); Swal.fire('ผิดพลาด', err.message, 'error'); }
     }
     function exportRecordsCsv() {
+      if (!isHisRole()) return;
       const lines = [['เลขที่','วัน-เวลาบันทึก','รหัสผู้ป่วย','วอร์ด','อาการสำคัญ','ผลการดูแล','สถานะ'], ...RECORDS.map(r => [r.record_no,r.visit_datetime,r.hn_code,r.ward_zone,r.chief_complaint,r.assessment,r.outcome_status])];
       const csv = '\uFEFF' + lines.map(row => row.map(c => `"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
@@ -762,7 +832,7 @@
     }
     async function loadStaff() {
       const res = await server('getStaffDirectory', TOKEN, ''); if (!res?.success) return;
-      const isHis = USER?.role === 'HIS Specialist';
+      const isHis = isHisRole();
       STAFF_LIST = res.data || [];
       document.getElementById('staffNpcGrid').innerHTML = STAFF_LIST.map((r, i) => ({ r, i })).filter(x => String(x.r.category || '').toUpperCase() === 'NPC').map(x => renderStaffCard(x.r, isHis, 'NPC', x.i)).join('') || '<div class="text-muted small py-2">ไม่มีข้อมูล</div>';
       document.getElementById('staffPatientGrid').innerHTML = STAFF_LIST.map((r, i) => ({ r, i })).filter(x => String(x.r.category || '').toUpperCase() === 'PATIENT').map(x => renderStaffCard(x.r, isHis, 'PATIENT', x.i)).join('') || '<div class="text-muted small py-2">ไม่มีข้อมูล</div>';
@@ -837,13 +907,13 @@
         const res = await server('getStaffRooms', TOKEN); loader(false);
         if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'โหลดห้องพักไม่สำเร็จ', 'warning');
         STAFF_ROOMS = res.rooms || []; ROOM_STAFF_OPTIONS = res.staffOptions || [];
-        const isHis = USER?.role === 'HIS Specialist';
+        const isHis = isHisRole();
         document.getElementById('roomTraineeGrid').innerHTML = STAFF_ROOMS.filter(r => r.room_group === 'Trainee').map(r => renderRoomCard(r, isHis)).join('');
         document.getElementById('roomSeniorGrid').innerHTML = STAFF_ROOMS.filter(r => r.room_group === 'Senior').map(r => renderRoomCard(r, isHis)).join('');
       } catch (err) { loader(false); Swal.fire('ผิดพลาด', err.message, 'error'); }
     }
     async function openAssignRoomModal(roomId, slotIndex, currentVal) {
-      if (USER?.role !== 'HIS Specialist') return;
+      if (!isHisRole()) return;
       const names = [...new Set(ROOM_STAFF_OPTIONS.map(s => String(s.full_name || s.staff_code || '').trim()).filter(Boolean))];
       const { value } = await Swal.fire({ title: `จัดคนเข้า ${roomId} (เตียง ${slotIndex + 1})`, html: `<select id="rmPreset" class="form-select mb-2" onchange="document.getElementById('rmInput').value=this.value"><option value="">-- เลือกผู้พัก / ไม่มีผู้พัก --</option><option value="__NONE__">ไม่มีผู้พัก</option>${names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select><input id="rmInput" class="form-control" value="${esc(currentVal || '')}">`, showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', preConfirm: () => { const raw = document.getElementById('rmInput').value.trim(); return raw === '__NONE__' ? '' : raw; } });
       if (value === undefined) return; loader(true, 'กำลังบันทึกข้อมูลห้องพัก...');
@@ -851,13 +921,13 @@
       Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'บันทึกไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadStaffRooms();
     }
     async function clearRoomSlot(roomId, slotIndex) {
-      if (USER?.role !== 'HIS Specialist') return; loader(true, 'กำลังนำรายชื่อออก...');
+      if (!isHisRole()) return; loader(true, 'กำลังนำรายชื่อออก...');
       const res = await server('assignStaffRoomSlot', TOKEN, { room_id: roomId, slot_index: slotIndex, occupant: '' }); loader(false);
       Swal.fire(res?.success ? 'สำเร็จ' : 'แจ้งเตือน', res?.message || 'ดำเนินการไม่สำเร็จ', res?.success ? 'success' : 'warning'); await loadStaffRooms();
     }
 
     function renderInventoryTable() {
-      const isHis = USER?.role === 'HIS Specialist';
+      const isHis = isHisRole();
       document.getElementById('invTbody').innerHTML = SUPPLIES.map((s, idx) => `
         <tr>
           <td class="fw-semibold">${esc(s.supply_code)}</td>
@@ -876,7 +946,7 @@
       applyRolePermissions();
     }
     async function deleteSupplyConfirm(idx) {
-      const s = SUPPLIES[idx]; if (!s || USER?.role !== 'HIS Specialist') return;
+      const s = SUPPLIES[idx]; if (!s || !isHisRole()) return;
       const ask = await Swal.fire({ title: 'ยืนยันการลบเวชภัณฑ์', text: `ต้องการลบ "${s.name}" (${s.supply_code}) ออกจากคลังหรือไม่?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#dc3545' });
       if (!ask.isConfirmed) return; loader(true, 'กำลังลบเวชภัณฑ์...');
       const res = await server('deleteSupplyMaster', TOKEN, s.supply_id, s.supply_code); loader(false);
@@ -922,7 +992,7 @@
       try {
         const res = await server('getRequisitions', TOKEN, {}); loader(false); if (btn) btn.disabled = false;
         if (!res?.success) { if (showToast) Swal.fire('แจ้งเตือน', res?.message || 'รีเฟรชไม่สำเร็จ', 'warning'); return; }
-        REQS = res.data || []; const isHis = USER?.role === 'HIS Specialist';
+        REQS = res.data || []; const isHis = isHisRole();
         applyRolePermissions();
         document.getElementById('reqTbody').innerHTML = REQS.map((r, idx) => `
           <tr>
@@ -938,7 +1008,7 @@
       } catch (err) { loader(false); if (btn) btn.disabled = false; if (showToast) Swal.fire('ผิดพลาด', err.message, 'error'); }
     }
     async function deleteRequisitionConfirm(reqId) {
-      if (USER?.role !== 'HIS Specialist') return;
+      if (!isHisRole()) return;
       const ask = await Swal.fire({ title: 'ยืนยันการลบคำร้อง', text: `ต้องการลบคำร้อง ${reqId} หรือไม่?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#dc3545' });
       if (!ask.isConfirmed) return; loader(true, 'กำลังลบคำร้อง...');
       const res = await server('deleteRequisition', TOKEN, reqId); loader(false);
