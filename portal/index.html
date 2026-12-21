@@ -440,7 +440,16 @@
         <div class="col-6"><label class="form-label">ตำแหน่ง</label><select id="sRole" class="form-select form-select-sm"><option value="HIS Specialist">HIS Specialist</option><option value="Doctor">Doctor</option><option value="Nurse">Nurse</option><option value="Doctor's assistant">Doctor's assistant</option><option value="Janitor">Janitor</option><option value="Trainee">Trainee</option><option value="Patient">Patient</option></select></div>
         <div class="col-6"><label class="form-label">แผนก / วอร์ด</label><select id="sDept" class="form-select form-select-sm"><option value="จิตเวชผู้ใหญ่">จิตเวชผู้ใหญ่</option><option value="จิตเวชเด็ก">จิตเวชเด็ก</option><option value="จิตเวชพิเศษ">จิตเวชพิเศษ</option><option value="สารสนเทศ">สารสนเทศ</option></select></div>
       </div>
-      <div class="mb-2"><label class="form-label">กะเวร</label><input type="text" id="sShift" class="form-control form-control-sm" value="ปฏิบัติหน้าที่"></div>
+      <div class="row g-2 mb-2">
+        <div class="col-6"><label class="form-label">กะเวร</label><input type="text" id="sShift" class="form-control form-control-sm" value="ปฏิบัติหน้าที่"></div>
+        <div class="col-6">
+          <label class="form-label">สถานะ</label>
+          <select id="sActive" class="form-select form-select-sm">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
     </div><div class="modal-footer"><button type="submit" class="btn btn-zv-sage btn-sm">บันทึก</button></div></form>
   </div></div></div>
 
@@ -761,20 +770,41 @@
       applyRolePermissions();
     }
     function openStaffModal(s = null) {
-      document.getElementById('sId').value = s?.staff_id || ''; document.getElementById('sPhotoUrl').value = s?.photo_url || '';
-      document.getElementById('sPhotoPreview').src = s?.photo_url || DEFAULT_AVATAR; document.getElementById('sPhotoFile').value = '';
-      document.getElementById('sName').value = s?.full_name || ''; document.getElementById('sCategory').value = ['NPC','PLAYER','PATIENT'].includes(String(s?.category||'').toUpperCase()) ? String(s.category).toUpperCase() : 'PLAYER';
-      document.getElementById('sUser').value = s?.username || ''; document.getElementById('sPass').value = ''; document.getElementById('sCode').value = s?.staff_code || '';
-      document.getElementById('sRole').value = s?.role || 'Trainee'; document.getElementById('sDept').value = WARDS.includes(s?.department) ? s.department : 'จิตเวชผู้ใหญ่';
+      document.getElementById('sId').value = s?.staff_id || '';
+      document.getElementById('sPhotoUrl').value = s?.photo_url || '';
+      document.getElementById('sPhotoPreview').src = s?.photo_url || DEFAULT_AVATAR;
+      document.getElementById('sPhotoFile').value = '';
+      document.getElementById('sName').value = s?.full_name || '';
+      document.getElementById('sCategory').value = ['NPC','PLAYER','PATIENT'].includes(String(s?.category||'').toUpperCase()) ? String(s.category).toUpperCase() : 'PLAYER';
+      document.getElementById('sUser').value = s?.username || '';
+      document.getElementById('sPass').value = '';
+      document.getElementById('sCode').value = s?.staff_code || '';
+      document.getElementById('sRole').value = s?.role || 'Trainee';
+      document.getElementById('sDept').value = WARDS.includes(s?.department) ? s.department : 'จิตเวชผู้ใหญ่';
       document.getElementById('sShift').value = s?.shift_status || 'ปฏิบัติหน้าที่';
+      document.getElementById('sActive').value = s?.active_flag || 'Active';
       new bootstrap.Modal(document.getElementById('staffModal')).show();
     }
     async function submitStaff(e) {
       e.preventDefault(); loader(true, 'กำลังบันทึกบุคลากร...');
-      const res = await server('saveStaffMember', TOKEN, { staff_id: document.getElementById('sId').value, full_name: document.getElementById('sName').value, category: document.getElementById('sCategory').value, username: document.getElementById('sUser').value, password: document.getElementById('sPass').value, staff_code: document.getElementById('sCode').value, role: document.getElementById('sRole').value, department: document.getElementById('sDept').value, shift_status: document.getElementById('sShift').value, photo_url: document.getElementById('sPhotoUrl').value });
+      const res = await server('saveStaffMember', TOKEN, {
+        staff_id: document.getElementById('sId').value,
+        full_name: document.getElementById('sName').value,
+        category: document.getElementById('sCategory').value,
+        username: document.getElementById('sUser').value,
+        password: document.getElementById('sPass').value,
+        staff_code: document.getElementById('sCode').value,
+        role: document.getElementById('sRole').value,
+        department: document.getElementById('sDept').value,
+        shift_status: document.getElementById('sShift').value,
+        active_flag: document.getElementById('sActive').value,
+        photo_url: document.getElementById('sPhotoUrl').value
+      });
       loader(false);
       if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'บันทึกไม่สำเร็จ', 'warning');
-      bootstrap.Modal.getInstance(document.getElementById('staffModal')).hide(); Swal.fire('สำเร็จ', res.message, 'success'); loadStaff();
+      bootstrap.Modal.getInstance(document.getElementById('staffModal')).hide();
+      Swal.fire('สำเร็จ', res.message, 'success');
+      loadStaff();
     }
     async function deleteStaff(staffId, name) {
       const ask = await Swal.fire({ title: 'ยืนยันการลบ', text: `ต้องการลบ ${name} หรือไม่?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#dc3545' });
