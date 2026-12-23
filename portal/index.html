@@ -698,10 +698,38 @@
           <td class="text-center">${r.lock_flag ? '<i class="bi bi-lock-fill text-danger"></i>' : '-'}</td>
           <td class="text-end text-nowrap">
             ${isHis
-              ? `<button type="button" class="btn btn-zv-outline btn-sm py-0 px-2" onclick="event.stopPropagation();openRecordModal(RECORDS[${idx}])">แก้ไข</button>`
+              ? `<button type="button" class="btn btn-zv-outline btn-sm py-0 px-2" onclick="event.stopPropagation();openRecordModal(RECORDS[${idx}])">แก้ไข</button>
+                 <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="event.stopPropagation();deleteRecordConfirm(${idx})">ลบ</button>`
               : `<button type="button" class="btn btn-zv-outline btn-sm py-0 px-2" onclick="openRecordViewModal(${idx})">ดู</button>`}
           </td>
         </tr>`).join('') || '<tr><td colspan="9" class="text-center text-muted py-3">ไม่มีข้อมูล</td></tr>';
+    }
+
+    async function deleteRecordConfirm(idx) {
+      const r = RECORDS[idx];
+      if (!r || !isHisRole()) return;
+      const label = esc(r.record_no || r.visit_id || 'รายงานนี้');
+      const ask = await Swal.fire({
+        title: 'ยืนยันการลบรายงาน',
+        text: `ต้องการลบรายงานผลผู้ป่วย "${label}" หรือไม่?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'ลบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#dc3545'
+      });
+      if (!ask.isConfirmed) return;
+      loader(true, 'กำลังลบรายงานผลผู้ป่วย...');
+      try {
+        const res = await server('deletePatientRecord', TOKEN, r.visit_id, r.record_no);
+        loader(false);
+        if (!res?.success) return Swal.fire('แจ้งเตือน', res?.message || 'ลบรายงานไม่สำเร็จ', 'warning');
+        await Swal.fire('สำเร็จ', res.message || 'ลบรายงานเรียบร้อยแล้ว', 'success');
+        await loadRecords();
+      } catch (err) {
+        loader(false);
+        Swal.fire('ผิดพลาด', err.message, 'error');
+      }
     }
 
     function openRecordViewModal(idx) {
